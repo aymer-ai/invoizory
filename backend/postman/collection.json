@@ -1,0 +1,638 @@
+{
+  "info": {
+    "name": "Invoizory API",
+    "description": "Integration tests for Invoizory backend API including auth, user, invoice, contact, and system endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "id": "55995687-4562e0b9-8a66-4ce7-a826-625a0bba5d88",
+      "name": "Auth",
+      "item": [
+        {
+          "id": "55995687-c349633f-e8df-49c0-a53e-ec5dfe3191b4",
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"SecurePass123\",\n  \"confirmPassword\": \"SecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-dfedb0f8-39f8-4d0b-9dc6-a7c36a8cea98",
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.accessToken) {",
+                  "  pm.environment.set('accessToken', json.data.accessToken);",
+                  "  pm.environment.set('tokenExpiry', Date.now() + 14 * 60 * 1000);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"SecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-27889f3e-9daa-4780-8a80-8727f1435822",
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.data?.accessToken) {",
+                  "  pm.environment.set('accessToken', json.data.accessToken);",
+                  "  pm.environment.set('tokenExpiry', Date.now() + 14 * 60 * 1000);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-341eee52-c92c-401e-8ab7-b13c0b3ce5eb",
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set('accessToken', '');",
+                  "pm.environment.set('tokenExpiry', '');"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-a123bcde-0001-4000-8000-000000000001",
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.doe@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "forgot-password"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-a123bcde-0002-4000-8000-000000000002",
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"exampleResetToken123\",\n  \"password\": \"NewSecurePass123\",\n  \"confirmPassword\": \"NewSecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "reset-password"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-a123bcde-0003-4000-8000-000000000003",
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email?token=exampleVerifyToken123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify-email"],
+              "query": [
+                { "key": "token", "value": "exampleVerifyToken123" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-a123bcde-0004-4000-8000-000000000004",
+          "name": "Resend Verification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "resend-verification"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "55995687-2e0dde58-4a9c-4c99-9eb9-8de70dff9a79",
+      "name": "User",
+      "item": [
+        {
+          "id": "55995687-be4657b6-b3de-403f-a91f-8d0ad22fd71d",
+          "name": "Get Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-f11f15d5-b813-4486-9861-8f6e7edf3a09",
+          "name": "Update Profile & Defaults",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Updated Doe\",\n  \"defaults\": {\n    \"businessName\": \"Jane Doe Designs\",\n    \"businessEmail\": \"contact@janedoe.com\",\n    \"businessAddress\": \"123 Creative Studio\\nSuite 100\\nLondon, UK\",\n    \"currency\": \"GBP\",\n    \"invoicePrefix\": \"JDD\",\n    \"taxLabel\": \"VAT\",\n    \"taxRate\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-b123bcde-0001-4000-8000-000000000001",
+          "name": "Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"SecurePass123\",\n  \"newPassword\": \"NewSecurePass123\",\n  \"confirmPassword\": \"NewSecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me", "password"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-b123bcde-0002-4000-8000-000000000002",
+          "name": "Delete Account",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmText\": \"DELETE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users", "me"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "55995687-b3d89d9c-c4be-4e64-8b4f-ee30976d8bea",
+      "name": "Invoices",
+      "item": [
+        {
+          "id": "55995687-6806f0d3-4258-4864-bf27-652291f111b5",
+          "name": "Create Invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json.data?._id) {",
+                  "  pm.environment.set('resourceId', json.data._id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Acme Corp Ltd\",\n  \"clientEmail\": \"billing@acme.com\",\n  \"clientAddress\": \"456 Enterprise Way\\nLondon, UK\",\n  \"template\": \"classic\",\n  \"currency\": \"GBP\",\n  \"notes\": \"Payment due within 14 days. Thank you for your business!\",\n  \"lineItems\": [\n    {\n      \"description\": \"Fullstack SaaS Development Services\",\n      \"quantity\": 1,\n      \"unitPrice\": 1500.00\n    },\n    {\n      \"description\": \"Consultancy & Project Setup\",\n      \"quantity\": 5,\n      \"unitPrice\": 120.00\n    }\n  ],\n  \"taxEnabled\": true,\n  \"taxLabel\": \"VAT\",\n  \"taxRate\": 20\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-5777d1af-04b1-43d9-aa07-76a9ebd555d4",
+          "name": "Get Invoices List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices?page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-2360da18-5334-4b21-bdac-491e06a016cd",
+          "name": "Get Single Invoice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-84a6085d-e127-4260-87db-8b67353fff7d",
+          "name": "Update Invoice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Acme Corp plc\",\n  \"lineItems\": [\n    {\n      \"description\": \"Fullstack SaaS Development Services (Revised)\",\n      \"quantity\": 1,\n      \"unitPrice\": 1750.00\n    }\n  ],\n  \"discountType\": \"fixed\",\n  \"discountValue\": 100.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-c123bcde-0001-4000-8000-000000000001",
+          "name": "Update Invoice Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-b1826f31-a304-4772-ac09-61a7e3cd34c2",
+          "name": "Duplicate Invoice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}/duplicate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}", "duplicate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-71ba274a-97b7-48d6-bae2-7f53db3de15f",
+          "name": "Download PDF",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}/download",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}", "download"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-8286f289-a440-492c-9c14-34da2f127602",
+          "name": "Move to Trash",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-7a6ad4c5-87f6-4753-9a60-82ef010bd61f",
+          "name": "Get Trash List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/trash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "trash"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-de4681bc-61d5-4333-a434-9ac413470a80",
+          "name": "Restore from Trash",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}/restore",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}", "restore"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-c123bcde-0002-4000-8000-000000000002",
+          "name": "Permanent Delete",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{accessToken}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{resourceId}}/permanent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "invoices", "{{resourceId}}", "permanent"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "55995687-f1c68de2-aa2e-4abc-90a0-b20a703639d6",
+      "name": "Contact Support",
+      "item": [
+        {
+          "id": "55995687-de10b735-838d-4de6-9c0f-599446f30c7b",
+          "name": "Submit Contact Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Support Requester\",\n  \"email\": \"support.guest@example.com\",\n  \"subject\": \"Enquiry regarding Pro subscription options\",\n  \"message\": \"Hello, I am interested in signing up for the Pro subscription plan for our agency. Could you please clarify if invoice templates support custom fonts beyond the standard options listed in the PRD? Thank you.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "contact"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "id": "55995687-9b1deb4d-3b7d-4bad-9bdd-2b0d7b3d0b2f",
+      "name": "System",
+      "item": [
+        {
+          "id": "55995687-d123bcde-0001-4000-8000-000000000001",
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "id": "55995687-d123bcde-0002-4000-8000-000000000002",
+          "name": "Ready Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["ready"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
